@@ -309,3 +309,44 @@ fn compare_solution_with_baseline() {
         100.0 * (baseline - candidate) / baseline
     );
 }
+
+
+#[test]
+fn policy_skips_jobs_that_do_not_fit() {
+    let mut policy = Solution::default();
+
+    let expensive = Task {
+        id: 1,
+        kind: TaskKind::Cpu,
+        duration_ms: 100,
+        cpu_cost: 60,
+    };
+
+    let affordable = Task {
+        id: 2,
+        kind: TaskKind::Io,
+        duration_ms: 50,
+        cpu_cost: 10,
+    };
+
+    policy.push(WaitingTask {
+        task: expensive,
+        arrived_at: Duration::ZERO,
+    });
+
+    policy.push(WaitingTask {
+        task: affordable,
+        arrived_at: Duration::ZERO,
+    });
+
+    let available = Capacity {
+        slots: 1,
+        budget: 40,
+    };
+
+    let selected = policy.pop(available, Duration::ZERO).unwrap();
+
+    assert_eq!(selected.task.id, 2);
+    assert_eq!(policy.len(), 1);
+}
+
