@@ -17,9 +17,7 @@ impl Policy for Solution {
         self.q.push_back(job);
     }
 
-    // Select the longest job that currently fits.
-    // This avoids blocking smaller eligible jobs behind expensive jobs
-    // and helps prevent long jobs from being left until the end.
+    // Select the first job in the queue that fits the available resources.
     fn pop(&mut self, free: Capacity, _now: Duration) -> Option<WaitingTask> {
         let index = self.q
             .iter()
